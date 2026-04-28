@@ -1,0 +1,159 @@
+// Version: 1.0.0
+type AgeRange__630828762 = {#adult; #child; #senior; #teen};
+type AlertId__673805897 = AlertId__758494499;
+type AlertId__758494499 = Nat;
+type AlertStatus__210438282 = {#active; #resolved};
+type ContactPermission__227774020 =
+  {#both; #receiveEmergencyAlert; #viewLiveLocation};
+type Data__791452850<K, V> =
+  {var count : Nat__490723111; kvs : [var ?(K, V)]};
+type EmergencyAlert__18296303 = EmergencyAlert__381866014;
+type EmergencyAlert__381866014 =
+  {
+    id : AlertId__673805897;
+    notifiedContacts : [UserId__122099347];
+    resolvedAt : ?Timestamp__382861547;
+    var status : AlertStatus__210438282;
+    triggerLocation : LatLng__793524671;
+    triggeredAt : Timestamp__382861547;
+    userId : UserId__122099347
+  };
+type IdentityGroup__398473665 = {#child; #elderly; #other; #woman};
+type Internal__8484328<K, V> =
+  {children : [var ?Node__46230540<K, V>]; data : Data__791452850<K, V>};
+type LatLng__266965042 = LatLng__298160573;
+type LatLng__298160573 = {lat : Float; lng : Float};
+type LatLng__345399386 = LatLng__298160573;
+type LatLng__793524671 = LatLng__298160573;
+type Leaf__809889148<K, V> = {data : Data__791452850<K, V>};
+type LiveLocationSession__378559195 =
+  {
+    authorisedViewers : [UserId__122099347];
+    id : SessionId__152460598;
+    var isActive : Bool;
+    var lastLocation : ?LatLng__793524671;
+    var lastUpdated : Timestamp__382861547;
+    startedAt : Timestamp__382861547;
+    userId : UserId__122099347
+  };
+type LiveLocationSession__557165914 = LiveLocationSession__378559195;
+type Nat__490723111 = Nat__920180692;
+type Nat__920180692 = Nat;
+type Node__46230540<K, V> =
+  {#internal : Internal__8484328<K, V>; #leaf : Leaf__809889148<K, V>};
+type RatingId__435167965 = RatingId__630786876;
+type RatingId__630786876 = Nat;
+type RiskLevel__139644467 = {#high; #low; #medium};
+type RouteId__1014512787 = RouteId__594135611;
+type RouteId__594135611 = Nat;
+type Route__359719741 =
+  {
+    createdAt : Timestamp__470065763;
+    destination : LatLng__345399386;
+    distanceMetres : Nat;
+    estimatedSeconds : Nat;
+    id : RouteId__1014512787;
+    origin : LatLng__345399386;
+    safetyScore : Nat;
+    segments : [SegmentSafety__645971495];
+    userId : UserId__557261686;
+    waypoints : [LatLng__345399386]
+  };
+type Route__779805322 = Route__359719741;
+type SafetyRating__796109082 =
+  {
+    createdAt : Timestamp__1062572612;
+    id : RatingId__435167965;
+    location : LatLng__266965042;
+    reportedBy : UserId__861171390;
+    stars : Nat;
+    streetName : Text;
+    tags : [SafetyTag__532710598]
+  };
+type SafetyRating__871394923 = SafetyRating__796109082;
+type SafetyTag__532710598 =
+  {
+    #cctv;
+    #crowded;
+    #dark;
+    #incidentReported;
+    #isolated;
+    #policePresent;
+    #wellLit
+  };
+type SavedLocation__18691902 = {lat : Float; lng : Float; name : Text};
+type SegmentSafety__645971495 =
+  {
+    fromIndex : Nat;
+    hasPolice : Bool;
+    isCrowded : Bool;
+    isLit : Bool;
+    riskLevel : RiskLevel__139644467;
+    toIndex : Nat
+  };
+type SessionId__1052913375 = Text;
+type SessionId__152460598 = SessionId__1052913375;
+type Timestamp__1062572612 = Timestamp__301639476;
+type Timestamp__301639476 = Int;
+type Timestamp__382861547 = Timestamp__301639476;
+type Timestamp__470065763 = Timestamp__301639476;
+type Timestamp__778030842 = Timestamp__301639476;
+type TravelMode__261439987 = {#cycling; #transit; #walking};
+type TrustedContact__439381616 =
+  {
+    contactName : Text;
+    contactPrincipal : ?UserId__1043627770;
+    permission : ContactPermission__227774020;
+    shareableLink : ?Text
+  };
+type UserId__1043627770 = UserId__158757552;
+type UserId__122099347 = UserId__158757552;
+type UserId__158757552 = Principal;
+type UserId__557261686 = UserId__158757552;
+type UserId__861171390 = UserId__158757552;
+type UserProfile__104081004 = UserProfile__277265826;
+type UserProfile__277265826 =
+  {
+    var ageRange : ?AgeRange__630828762;
+    createdAt : Timestamp__778030842;
+    var displayName : Text;
+    id : UserId__1043627770;
+    var identityGroup : ?IdentityGroup__398473665;
+    var savedLocations : [SavedLocation__18691902];
+    var travelMode : TravelMode__261439987;
+    var trustedContacts : [TrustedContact__439381616]
+  };
+actor {
+  stable alerts :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?EmergencyAlert__18296303]];
+      var elementIndex : Nat__490723111
+    };
+  stable nextAlertId : {var id : Nat};
+  stable nextRatingId : {var id : Nat};
+  stable nextRouteId : {var id : Nat};
+  stable profiles :
+    {
+      var root : Node__46230540<UserId__1043627770, UserProfile__104081004>;
+      var size : Nat__490723111
+    };
+  stable ratings :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?SafetyRating__871394923]];
+      var elementIndex : Nat__490723111
+    };
+  stable routes :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?Route__779805322]];
+      var elementIndex : Nat__490723111
+    };
+  stable sessions :
+    {
+      var root :
+        Node__46230540<SessionId__152460598, LiveLocationSession__557165914>;
+      var size : Nat__490723111
+    }
+};

@@ -1,0 +1,183 @@
+type UserProfileView = 
+ record {
+   ageRange: opt AgeRange;
+   createdAt: Timestamp;
+   displayName: text;
+   id: UserId;
+   identityGroup: opt IdentityGroup;
+   savedLocations: vec SavedLocation;
+   travelMode: TravelMode;
+   trustedContacts: vec TrustedContact;
+ };
+type UserId = principal;
+type TrustedContact = 
+ record {
+   contactName: text;
+   contactPrincipal: opt UserId;
+   permission: ContactPermission;
+   shareableLink: opt text;
+ };
+type TravelMode = 
+ variant {
+   cycling;
+   transit;
+   walking;
+ };
+type Timestamp = int;
+type SessionId = text;
+type SegmentSafety = 
+ record {
+   fromIndex: nat;
+   hasPolice: bool;
+   isCrowded: bool;
+   isLit: bool;
+   riskLevel: RiskLevel;
+   toIndex: nat;
+ };
+type SavedLocation = 
+ record {
+   lat: float64;
+   lng: float64;
+   name: text;
+ };
+type SafetyTag = 
+ variant {
+   cctv;
+   crowded;
+   dark;
+   incidentReported;
+   isolated;
+   policePresent;
+   wellLit;
+ };
+type SafetyRating = 
+ record {
+   createdAt: Timestamp;
+   id: RatingId;
+   location: LatLng;
+   reportedBy: UserId;
+   stars: nat;
+   streetName: text;
+   tags: vec SafetyTag;
+ };
+type RouteId = nat;
+type RouteHistoryEntry = 
+ record {
+   destination: LatLng;
+   origin: LatLng;
+   routeId: RouteId;
+   safetyScore: nat;
+   travelledAt: Timestamp;
+ };
+type Route = 
+ record {
+   createdAt: Timestamp;
+   destination: LatLng;
+   distanceMetres: nat;
+   estimatedSeconds: nat;
+   id: RouteId;
+   origin: LatLng;
+   safetyScore: nat;
+   segments: vec SegmentSafety;
+   userId: UserId;
+   waypoints: vec LatLng;
+ };
+type RiskLevel = 
+ variant {
+   high;
+   low;
+   medium;
+ };
+type RatingId = nat;
+type LocationAggregate = 
+ record {
+   avgStars: float64;
+   location: LatLng;
+   tagCounts: vec record {
+                    SafetyTag;
+                    nat;
+                  };
+   totalRatings: nat;
+ };
+type LiveLocationSessionView = 
+ record {
+   authorisedViewers: vec UserId;
+   id: SessionId;
+   isActive: bool;
+   lastLocation: opt LatLng;
+   lastUpdated: Timestamp;
+   startedAt: Timestamp;
+   userId: UserId;
+ };
+type LatLng = 
+ record {
+   lat: float64;
+   lng: float64;
+ };
+type IdentityGroup = 
+ variant {
+   child;
+   elderly;
+   other;
+   woman;
+ };
+type EmergencyAlertView = 
+ record {
+   id: AlertId;
+   notifiedContacts: vec UserId;
+   resolvedAt: opt Timestamp;
+   status: AlertStatus;
+   triggerLocation: LatLng;
+   triggeredAt: Timestamp;
+   userId: UserId;
+ };
+type ContactPermission = 
+ variant {
+   both;
+   receiveEmergencyAlert;
+   viewLiveLocation;
+ };
+type AlertStatus = 
+ variant {
+   active;
+   resolved;
+ };
+type AlertId = nat;
+type AgeRange = 
+ variant {
+   adult;
+   child;
+   senior;
+   teen;
+ };
+service : {
+  addTrustedContact: (contact: TrustedContact) -> (bool);
+  endLiveLocationSession: (sessionId: SessionId) -> (bool);
+  getLiveLocation: (sessionId: SessionId) ->
+   (opt LiveLocationSessionView) query;
+  getLocationAggregate: (location: LatLng) -> (LocationAggregate) query;
+  getMyAlerts: () -> (vec EmergencyAlertView) query;
+  getMyProfile: () -> (opt UserProfileView) query;
+  getMyRatings: () -> (vec SafetyRating) query;
+  getRoute: (id: RouteId) -> (opt Route) query;
+  getRouteHistory: () -> (vec RouteHistoryEntry) query;
+  getUserProfile: (userId: UserId) -> (opt UserProfileView) query;
+  listMyRoutes: () -> (vec Route) query;
+  registerUser: (displayName: text) -> (bool);
+  removeSavedLocation: (name: text) -> (bool);
+  removeTrustedContact: (contactName: text) -> (bool);
+  resolveEmergencyAlert: (alertId: AlertId) -> (bool);
+  saveRoute: (origin: LatLng, destination: LatLng, waypoints: vec LatLng,
+   safetyScore: nat, distanceMetres: nat, estimatedSeconds: nat, segments:
+   vec SegmentSafety) -> (RouteId);
+  searchRatingsByStreet: (streetName: text) -> (vec SafetyRating) query;
+  startLiveLocationSession: (authorisedViewers: vec UserId) -> (SessionId);
+  submitRating: (location: LatLng, streetName: text, stars: nat, tags:
+   vec SafetyTag) -> (RatingId);
+  triggerEmergencyAlert: (location: LatLng, notifiedContacts: vec UserId) ->
+   (AlertId);
+  updateLiveLocation: (sessionId: SessionId, location: LatLng) -> (bool);
+  updateProfile: (displayName: text, travelMode: TravelMode, ageRange:
+   opt AgeRange, identityGroup: opt IdentityGroup) -> (bool);
+  upsertSavedLocation: (loc: SavedLocation) -> (bool);
+}

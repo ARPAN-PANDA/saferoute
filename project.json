@@ -1,0 +1,24 @@
+{
+  "overview": "SafeRoute is a safety-first navigation website for women, children, and vulnerable populations. It provides map routes ranked by safety score — factoring in lighting, crowd density, and incident history — so users can travel confidently at any time of day.",
+  "features": [
+    "Safe route search with origin & destination input",
+    "Route alternatives ranked by safety score with color-coded map overlay",
+    "Community safety ratings — users contribute star ratings and tags for streets",
+    "Emergency alert button to instantly notify trusted contacts with live location",
+    "Trusted contacts management with live location sharing during active routes",
+    "User profiles with saved locations, preferences, and route history",
+    "Quick-access emergency numbers for police, ambulance, and safety hotlines",
+    "Internet Identity login for secure access"
+  ],
+  "category": "productivity",
+  "tags": [
+    "safety",
+    "navigation",
+    "maps",
+    "women-safety",
+    "community",
+    "emergency",
+    "routes"
+  ],
+  "last_updated": "2026-04-26T03:44:51.504Z"
+}
